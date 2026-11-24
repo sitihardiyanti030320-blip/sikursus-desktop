@@ -1,0 +1,14 @@
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+.idea/
+.vscode/
+nbproject/private/
+build/
+dist/
+
+.DS_Store
+Thumbs.db
