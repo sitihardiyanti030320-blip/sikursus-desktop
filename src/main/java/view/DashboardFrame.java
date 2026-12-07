@@ -24,8 +24,9 @@ public class DashboardFrame extends JFrame {
     private JPopupMenu popupMenu;
     private JScrollPane scrollPane;
 
-    // Menu bar (Master, Transaksi, Laporan, Keluar)
-    private JMenu menuMaster, menuTransaksi, menuLaporan, menuKeluar;
+    // Menu bar (Master, Transaksi, Laporan, Akun, Keluar)
+    private JMenu menuMaster, menuTransaksi, menuLaporan, menuAkun, menuKeluar;
+    private JMenuItem miProfil;
     private JMenuItem miPeserta, miInstruktur, miKursus, miKelas, miUser;
     private JMenuItem miPendaftaran, miPembayaran;
     private JMenuItem miLaporanPeserta, miLaporanPendaftaran,
@@ -252,10 +253,11 @@ public class DashboardFrame extends JFrame {
         menuMaster = new JMenu("Master");
         menuTransaksi = new JMenu("Transaksi");
         menuLaporan = new JMenu("Laporan");
+        menuAkun = new JMenu("Akun");
         menuKeluar = new JMenu("Keluar");
 
         for (JMenu m : new JMenu[]{
-            menuMaster, menuTransaksi, menuLaporan, menuKeluar}) {
+            menuMaster, menuTransaksi, menuLaporan, menuAkun, menuKeluar}) {
             m.setForeground(Color.WHITE);
             m.setFont(Theme.font(Font.BOLD, 12));
             m.setBorder(new EmptyBorder(6, 12, 6, 12));
@@ -274,6 +276,8 @@ public class DashboardFrame extends JFrame {
         miLaporanPeserta = new JMenuItem("Laporan Peserta");
         miLaporanPendaftaran = new JMenuItem("Laporan Pendaftaran");
         miLaporanPembayaran = new JMenuItem("Laporan Pembayaran");
+
+        miProfil = new JMenuItem("Profil Saya");
 
         miLogout = new JMenuItem("Logout");
         miTutup = new JMenuItem("Tutup Aplikasi");
@@ -296,6 +300,8 @@ public class DashboardFrame extends JFrame {
         menuLaporan.add(miLaporanPendaftaran);
         menuLaporan.add(miLaporanPembayaran);
 
+        menuAkun.add(miProfil);
+
         menuKeluar.add(miLogout);
         menuKeluar.addSeparator();
         menuKeluar.add(miTutup);
@@ -303,6 +309,7 @@ public class DashboardFrame extends JFrame {
         menuBar.add(menuMaster);
         menuBar.add(menuTransaksi);
         menuBar.add(menuLaporan);
+        menuBar.add(menuAkun);
         menuBar.add(menuKeluar);
         setJMenuBar(menuBar);
 
@@ -324,6 +331,10 @@ public class DashboardFrame extends JFrame {
                 WindowManager.open(PendaftaranFrame.class, PendaftaranFrame::new));
         miLaporanPembayaran.addActionListener(e ->
                 WindowManager.open(LaporanPembayaranFrame.class, LaporanPembayaranFrame::new));
+
+        // Profil Saya bisa dibuka semua role (ADMIN dan OPERATOR).
+        miProfil.addActionListener(e ->
+                WindowManager.open(ProfilFrame.class, ProfilFrame::new));
 
         miLogout.addActionListener(e -> logout());
         miTutup.addActionListener(e -> closeApplication());
@@ -744,6 +755,7 @@ public class DashboardFrame extends JFrame {
         menuMaster.setEnabled(true);
         menuTransaksi.setEnabled(true);
         menuLaporan.setEnabled(true);
+        menuAkun.setEnabled(true);
         menuKeluar.setEnabled(true);
 
         if (admin) {
