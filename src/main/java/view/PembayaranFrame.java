@@ -80,13 +80,16 @@ public class PembayaranFrame extends JFrame {
                 "Cetak Periode", Theme.BTN_SUCCESS);
         JButton btnCetakSemua = Theme.createButton(
                 "Cetak Semua", Theme.BTN_SUCCESS);
+        // [BARU] tombol kuitansi satu pembayaran (UAS II)
+        JButton btnKuitansi = Theme.createButton(
+                "Cetak Kuitansi", Theme.BTN_SUCCESS);
 
         // baris tombol (melebar 3 kolom)
         JPanel bar = new JPanel();
         bar.setLayout(new BoxLayout(bar, BoxLayout.X_AXIS));
         bar.setOpaque(false);
         JButton[] tombol = {btnSimpan, btnUbah, btnHapus, btnReset,
-            btnPeriode, btnCetakSemua};
+            btnPeriode, btnCetakSemua, btnKuitansi};  // [DIUBAH]
         bar.add(Box.createHorizontalGlue());
         for (int i = 0; i < tombol.length; i++) {
             if (i > 0) bar.add(Box.createHorizontalStrut(10));
@@ -150,6 +153,7 @@ public class PembayaranFrame extends JFrame {
         btnPeriode.addActionListener(e -> cetakPeriode());
         btnCetakSemua.addActionListener(e ->
                 ReportService.cetakSemuaPembayaran());
+        btnKuitansi.addActionListener(e -> cetakKuitansi());  // [BARU]
 
         btnCari.addActionListener(e -> tampilData());
         txtCari.addActionListener(e -> tampilData());
@@ -262,6 +266,24 @@ public class PembayaranFrame extends JFrame {
         if (periode == null) return;
 
         ReportService.cetakPembayaran(periode[0], periode[1]);
+    }
+
+    // ---------- [BARU] kuitansi satu pembayaran (UAS II) ----------
+    private void cetakKuitansi() {
+        int row = tblPembayaran.getSelectedRow();
+        if (row < 0) {
+            Theme.showMessage(this,
+                    "Pilih satu pembayaran pada tabel terlebih dahulu.",
+                    "Cetak Kuitansi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Ambil id_pembayaran dari kolom pertama baris yang dipilih
+        row = tblPembayaran.convertRowIndexToModel(row);
+        int idPembayaran = Integer.parseInt(
+                model.getValueAt(row, 0).toString());
+
+        ReportService.cetakKuitansi(idPembayaran);
     }
 
     // ---------- tabel ----------

@@ -6,8 +6,11 @@ import java.sql.Connection;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.JOptionPane;
+import net.sf.jasperreports.engine.JasperCompileManager;   // [BARU]
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;           // [BARU]
+import net.sf.jasperreports.engine.util.JRLoader;          // [BARU]
 import net.sf.jasperreports.view.JasperViewer;
 
 /**
@@ -70,6 +73,21 @@ public final class ReportService {
                 "Belum ada data pembayaran untuk dicetak.");
     }
 
+    // ---------- [BARU] UAS II: kuitansi satu pembayaran ----------
+    public static void cetakKuitansi(int idPembayaran) {
+        Map<String, Object> params = new HashMap<String, Object>();
+        // key harus sama persis dengan nama parameter di Jasper
+        params.put("P_ID_PEMBAYARAN", Integer.valueOf(idPembayaran));
+
+        System.out.println("ID pembayaran dikirim ke report: " + idPembayaran);
+
+        tampilkan("/report/kuitansi_pembayaran.jasper",
+                params,
+                "Kuitansi Pembayaran",
+                "Data pembayaran dengan ID " + idPembayaran
+                        + " tidak ditemukan.");
+    }
+
     // ---------- inti: isi report lalu tampilkan ----------
     private static void tampilkan(String resource,
                                   Map<String, Object> params,
@@ -77,17 +95,14 @@ public final class ReportService {
                                   String pesanKosong) {
         // try-with-resources: Connection & InputStream otomatis ditutup,
         // sehingga file .jasper tidak terkunci saat Clean and Build.
-        try (Connection conn = Database.getConnection();
-             InputStream in = ReportService.class
-                     .getResourceAsStream(resource)) {
+        try (Connection conn = Database.getConnection()) {
 
-            if (in == null) {
-                throw new IllegalStateException(
-                        "File " + resource + " tidak ditemukan di resource.");
-            }
+            // [DIUBAH] report dimuat lewat muatReport(): .jasper dahulu,
+            // jika belum ada otomatis compile dari .jrxml
+            JasperReport laporan = muatReport(resource);
 
             JasperPrint print = JasperFillManager.fillReport(
-                    in, params, conn);
+                    laporan, params, conn);
 
             if (print.getPages().isEmpty()) {
                 JOptionPane.showMessageDialog(null, pesanKosong,
@@ -103,6 +118,27 @@ public final class ReportService {
             JOptionPane.showMessageDialog(null,
                     "Gagal membuka laporan: " + e.getMessage(),
                     judul, JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    // ---------- [BARU] muat report: .jasper, cadangan .jrxml ----------
+    private static JasperReport muatReport(String resource) throws Exception {
+        try (InputStream in = ReportService.class
+                .getResourceAsStream(resource)) {
+            if (in != null) {
+                return (JasperReport) JRLoader.loadObject(in);
+            }
+        }
+
+        String sumber = resource.replace(".jasper", ".jrxml");
+
+        try (InputStream in = ReportService.class
+                .getResourceAsStream(sumber)) {
+            if (in == null) {
+                throw new IllegalStateException(
+                        "File " + resource + " tidak ditemukan di resource.");
+            }
+            return JasperCompileManager.compileReport(in);
         }
     }
 }

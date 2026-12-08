@@ -43,6 +43,11 @@ import javax.swing.border.Border;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableColumn;
+import java.util.Comparator;                 // [BARU]
+import javax.swing.DefaultRowSorter;         // [BARU]
+import javax.swing.Icon;                     // [BARU]
+import javax.swing.RowSorter;                // [BARU]
+import javax.swing.SortOrder;                // [BARU]
 
 /**
  * Tema visual SIKURSUS: pink sedang (rose pink) dengan desain kartu modern.
@@ -646,6 +651,93 @@ public final class Theme {
         header.setReorderingAllowed(false);
         header.setPreferredSize(new Dimension(100, 38));
         header.setDefaultRenderer(new HeaderRenderer());
+
+        // [BARU] Sorting: urutan angka/tanggal benar + panah di header.
+        // Frame memanggil setAutoCreateRowSorter(true) SETELAH styleTable(),
+        // jadi sorter dipantau agar comparator terpasang otomatis.
+        table.addPropertyChangeListener("rowSorter",
+                e -> pasangSortComparator(e.getNewValue(), table));
+        pasangSortComparator(table.getRowSorter(), table);
+    }
+
+    // ===== [BARU] SORTING TABEL (klik header kolom) =====
+    // Klik 1 = naik, klik 2 = turun, klik 3 = urutan asal.
+
+    private static final Comparator<Object> SORT_COMPARATOR = (a, b) -> {
+        int ra = sortRank(a);
+        int rb = sortRank(b);
+        if (ra != rb) {
+            return Integer.compare(ra, rb);
+        }
+        switch (ra) {
+            case 1:  // angka: ID, nominal, biaya, kapasitas, NIM, no HP
+                return Double.compare(sortNumber(a), sortNumber(b));
+            case 2:  // tanggal
+                return ((java.util.Date) a).compareTo((java.util.Date) b);
+            case 3:  // teks (huruf besar/kecil diabaikan)
+                return a.toString().compareToIgnoreCase(b.toString());
+            default:
+                return 0;
+        }
+    };
+
+    /** 0 = kosong, 1 = angka, 2 = tanggal, 3 = teks. */
+    private static int sortRank(Object v) {
+        if (v == null) {
+            return 0;
+        }
+        if (v instanceof Number) {
+            return 1;
+        }
+        if (v instanceof java.util.Date) {
+            return 2;
+        }
+        // Angka yang disimpan sebagai teks (mis. nominal "650000.00")
+        return v.toString().trim().matches("-?\\d+(\\.\\d+)?") ? 1 : 3;
+    }
+
+    private static double sortNumber(Object v) {
+        return v instanceof Number
+                ? ((Number) v).doubleValue()
+                : Double.parseDouble(v.toString().trim());
+    }
+
+    private static void pasangSortComparator(Object sorterBaru, JTable table) {
+        if (!(sorterBaru instanceof DefaultRowSorter)) {
+            return;
+        }
+        DefaultRowSorter<?, ?> sorter = (DefaultRowSorter<?, ?>) sorterBaru;
+        int kolom = table.getModel().getColumnCount();
+        for (int i = 0; i < kolom; i++) {
+            sorter.setComparator(i, SORT_COMPARATOR);
+        }
+    }
+
+    private static class SortArrowIcon implements Icon {
+        private final boolean naik;
+        private final Color warna;
+
+        SortArrowIcon(boolean naik, Color warna) {
+            this.naik = naik;
+            this.warna = warna;
+        }
+
+        @Override public int getIconWidth() { return 10; }
+        @Override public int getIconHeight() { return 6; }
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(warna);
+            int[] xs = {x, x + 10, x + 5};
+            int[] ys = naik
+                    ? new int[]{y + 6, y + 6, y}
+                    : new int[]{y, y, y + 6};
+            g2.fillPolygon(xs, ys, 3);
+            g2.dispose();
+        }
     }
 
     public static void fixedWidth(JTable table, int column, int width) {
@@ -736,6 +828,27 @@ public final class Theme {
                     BorderFactory.createMatteBorder(
                             0, 0, 2, 0, ACCENT),
                     BorderFactory.createEmptyBorder(0, 12, 0, 12)));
+
+            // [BARU] panah urutan pada kolom yang sedang di-sort
+            SortOrder urutan = SortOrder.UNSORTED;
+            RowSorter<?> sorter = table.getRowSorter();
+            if (sorter != null) {
+                int kolomModel = table.convertColumnIndexToModel(column);
+                for (RowSorter.SortKey key : sorter.getSortKeys()) {
+                    if (key.getColumn() == kolomModel) {
+                        urutan = key.getSortOrder();
+                        break;
+                    }
+                }
+            }
+            if (urutan == SortOrder.UNSORTED) {
+                setIcon(null);
+            } else {
+                setIcon(new SortArrowIcon(
+                        urutan == SortOrder.ASCENDING, DARK_BROWN));
+                setHorizontalTextPosition(SwingConstants.LEFT);
+                setIconTextGap(6);
+            }
             return this;
         }
     }
