@@ -28,7 +28,7 @@ public class DashboardFrame extends JFrame {
     private JMenu menuMaster, menuTransaksi, menuLaporan, menuAkun, menuKeluar;
     private JMenuItem miProfil;
     private JMenuItem miPeserta, miInstruktur, miKursus, miKelas, miUser;
-    private JMenuItem miPendaftaran, miPembayaran;
+    private JMenuItem miPendaftaran, miPembayaran, miKehadiran;
     private JMenuItem miLaporanPeserta, miLaporanPendaftaran,
             miLaporanPembayaran;
     private JMenuItem miLogout, miTutup;
@@ -272,6 +272,7 @@ public class DashboardFrame extends JFrame {
 
         miPendaftaran = new JMenuItem("Pendaftaran");
         miPembayaran = new JMenuItem("Pembayaran");
+        miKehadiran = new JMenuItem("Kehadiran");   // [BARU - UAS III]
 
         miLaporanPeserta = new JMenuItem("Laporan Peserta");
         miLaporanPendaftaran = new JMenuItem("Laporan Pendaftaran");
@@ -295,6 +296,7 @@ public class DashboardFrame extends JFrame {
 
         menuTransaksi.add(miPendaftaran);
         menuTransaksi.add(miPembayaran);
+        menuTransaksi.add(miKehadiran);   // [BARU - UAS III]
 
         menuLaporan.add(miLaporanPeserta);
         menuLaporan.add(miLaporanPendaftaran);
@@ -323,6 +325,8 @@ public class DashboardFrame extends JFrame {
                 WindowManager.open(PendaftaranFrame.class, PendaftaranFrame::new));
         miPembayaran.addActionListener(e ->
                 WindowManager.open(PembayaranFrame.class, PembayaranFrame::new));
+        miKehadiran.addActionListener(e ->   // [BARU - UAS III]
+                WindowManager.open(KehadiranFrame.class, KehadiranFrame::new));
 
         miLaporanPeserta.addActionListener(e ->
                 report.ReportService.tampilkanLaporanPeserta());
